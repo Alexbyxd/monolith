@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Multimedia — rediseño (después)</title>
+<style>
+  :root{
+    --surface:#0e0e11; --on-surface:#e3e4e8;
+    --sc-low:#17181c; --sc:#1c1d21; --sc-high:#28292f;
+    --sv:#424457; --on-sv:#c5c6d3;
+    --outline:#8b8da7; --outline-v:#424457;
+    --primary:#bdc0db; --on-primary:#242742;
+    --pc:#363a63; --on-pc:#dedfed; --tertiary:#d3c3d5;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#07070a;color:var(--on-surface);font-family:var(--font)}
+  body{padding:28px;display:flex;gap:28px;align-items:flex-start}
+  .stage{position:relative;width:742px;height:572px;border-radius:28px;overflow:hidden;flex:0 0 auto;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.04) inset}
+  /* ---------- fondo: portada desenfocada + gradiente ---------- */
+  .backdrop{position:absolute;inset:-120px}
+  .backdrop .art{position:absolute;inset:0;filter:blur(52px) saturate(120%);transform:scale(1.05);opacity:.85}
+  .backdrop .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,17,.62) 0%,rgba(14,14,17,.77) 48%,rgba(14,14,17,.92) 100%)}
+  .panel{position:absolute;inset:0;padding:20px 22px 22px;display:flex;flex-direction:column;gap:16px}
+
+  /* ---------- fila superior ---------- */
+  .top{display:flex;gap:20px;height:224px}
+  .disc-wrap{position:relative;width:224px;height:224px;flex:0 0 auto}
+  .glow{position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(189,192,219,.20) 0%,rgba(189,192,219,.07) 45%,transparent 72%)}
+  .disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  .disc .art{position:absolute;inset:0}
+  .disc .grooves{position:absolute;inset:0;border-radius:50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%,
+        rgba(255,255,255,.045) 0 1px, rgba(0,0,0,0) 1px 9px,
+        rgba(0,0,0,.06) 9px 10px, rgba(0,0,0,0) 10px 18px)}
+  .disc .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(227,228,232,.10)}
+  .hub{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;
+    background:#0d0e15;border:1.5px solid rgba(189,192,219,.42);box-shadow:0 3px 12px rgba(0,0,0,.65), 0 0 0 6px rgba(13,14,21,.35)}
+  .hub::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);
+    border-radius:50%;background:#07070a;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}
+
+  /* ---------- columna de texto ---------- */
+  .meta{flex:1 1 auto;min-width:0;padding-top:6px;display:flex;flex-direction:column}
+  .title{margin:0;font-size:27px;font-weight:300;letter-spacing:-.015em;line-height:1.15;color:var(--on-surface)}
+  .artist{margin:7px 0 0;font-size:15px;color:var(--on-sv)}
+  .chips{display:flex;gap:8px;margin:13px 0 0}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:14px;
+    background:rgba(227,228,232,.05);color:var(--on-sv);font-size:11px}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);opacity:.85}
+  /* progreso */
+  .seek{margin-top:auto}
+  .track{position:relative;height:4px;border-radius:2px;background:rgba(227,228,232,.13);width:392px;max-width:100%}
+  .track .fill{position:absolute;inset:0 auto 0 0;width:21%;border-radius:2px;
+    background:linear-gradient(90deg,rgba(189,192,219,.55),var(--primary))}
+  .track .knob{position:absolute;left:21%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;
+    background:var(--primary);box-shadow:0 0 0 4px rgba(189,192,219,.16)}
+  .times{display:flex;justify-content:space-between;width:392px;max-width:100%;margin-top:9px;
+    font-size:11px;color:var(--on-sv);font-variant-numeric:tabular-nums}
+  /* transporte */
+  .transport{display:flex;align-items:center;gap:14px;margin-top:18px}
+  .btn{display:grid;place-items:center;border-radius:14px;background:rgba(227,228,232,.09);color:var(--on-surface);
+    border:0;cursor:default}
+  .btn.small{width:38px;height:38px;border-radius:12px}
+  .btn.play{width:52px;height:52px;background:rgba(227,228,232,.12)}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .btn.play svg{width:19px;height:19px}
+  .btn.ghost{background:transparent}
+
+  /* ---------- tabs + acción ---------- */
+  .tabs{display:flex;align-items:center;gap:10px}
+  .seg{position:relative;display:flex;padding:3px;border-radius:13px;background:rgba(227,228,232,.045);height:32px}
+  .seg .thumb{position:absolute;top:3px;left:3px;height:26px;width:104px;border-radius:10px;background:var(--primary)}
+  .seg button{position:relative;z-index:1;height:26px;min-width:104px;padding:0 12px;border:0;background:transparent;
+    color:var(--on-sv);font-size:11.5px;font-family:var(--font);border-radius:10px;cursor:default}
+  .seg button[aria-selected="true"]{color:var(--on-primary);font-weight:600}
+  .apply{margin-left:auto;height:28px;padding:0 12px;border-radius:14px;border:0;
+    background:rgba(227,228,232,.06);color:var(--on-sv);font-size:11px;font-family:var(--font)}
+  .apply.on{background:var(--primary);color:var(--on-primary);font-weight:600}
+
+  /* ---------- EQ ---------- */
+  .eq{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .presets{display:flex;gap:7px}
+  .presets span{height:26px;display:inline-flex;align-items:center;padding:0 12px;border-radius:13px;
+    background:rgba(227,228,232,.045);color:var(--on-sv);font-size:11px}
+  .presets span.sel{background:var(--pc);color:var(--on-pc);font-weight:600}
+  .bands{position:relative;flex:1 1 auto;display:grid;grid-template-columns:repeat(10,1fr);
+    border-radius:16px;background:rgba(14,14,17,.30);padding:12px 8px 8px;align-items:end}
+  .bands .gridline{position:absolute;left:14px;right:14px;height:1px;background:rgba(227,228,232,.05);pointer-events:none}
+  .band{position:relative;height:120px;display:flex;flex-direction:column;align-items:center}
+  .band .db{font-size:10px;color:var(--on-sv);opacity:.9;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:6px}
+  .band .col{position:relative;width:9px;height:88px;border-radius:5px;background:rgba(227,228,232,.07);margin-top:auto}
+  .band .col i{position:absolute;left:0;right:0;bottom:0;border-radius:5px;
+    background:linear-gradient(180deg,var(--primary) 0%,rgba(189,192,219,.30) 100%)}
+  .band .cap{position:absolute;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+    background:var(--on-surface);box-shadow:0 0 0 2px rgba(14,14,17,.65)}
+  .band .freq{font-size:9px;color:rgba(227,228,232,.45);font-variant-numeric:tabular-nums;line-height:1;margin-top:7px}
+
+  /* ---------- anotaciones ---------- */
+  .notes{width:300px;font-size:12.5px;line-height:1.55;color:#cfd2dc}
+  .notes h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#8f93a6;margin:0 0 4px;font-weight:600}
+  .notes h2{font-size:13px;margin:20px 0 6px;color:#fff;font-weight:600}
+  .notes ol{margin:0;padding:0;list-style:none;counter-reset:n}
+  .notes li{position:relative;padding-left:26px;margin:0 0 9px;counter-increment:n}
+  .notes li::before{content:counter(n);position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;
+    background:var(--primary);color:var(--on-primary);font-size:10.5px;font-weight:700;display:grid;place-items:center}
+  .notes code{background:#1b1c22;border-radius:4px;padding:1px 4px;font-size:11px;color:#b9c0e2}
+  .notes .warn{margin-top:16px;padding:10px 12px;border-radius:10px;background:rgba(242,171,166,.08);
+    border:1px solid rgba(242,171,166,.22);color:#f0c3bf;font-size:11.5px}
+  .mk{position:absolute;width:19px;height:19px;border-radius:50%;background:var(--primary);color:var(--on-primary);
+    font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(14,14,17,.55)}
+  @media (prefers-reduced-motion: no-preference){ .disc{transition:transform .4s ease} .disc:hover{transform:scale(1.015)} }
+</style>
+</head>
+<body>
+  <section class="stage" aria-label="Panel Multimedia rediseñado">
+    <div class="backdrop" aria-hidden="true">
+      <div class="art">
+        <svg viewBox="0 0 742 572" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+          <defs>
+            <linearGradient id="cv" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3a3350"/><stop offset=".45" stop-color="#6d5f78"/>
+              <stop offset=".72" stop-color="#b98f86"/><stop offset="1" stop-color="#4b3a3f"/>
+            </linearGradient>
+            <radialGradient id="cl" cx=".28" cy=".2" r=".9">
+              <stop offset="0" stop-color="#f0d7c8" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="742" height="572" fill="url(#cv)"/>
+          <rect width="742" height="572" fill="url(#cl)"/>
+          <g fill="#0d0f16" opacity=".55">
+            <ellipse cx="120" cy="330" rx="62" ry="120"/><ellipse cx="215" cy="300" rx="52" ry="108"/>
+            <ellipse cx="305" cy="345" rx="58" ry="118"/>
+          </g>
+          <text x="60" y="120" fill="#f4ece4" opacity=".5" font-family="Georgia,serif" font-size="34" letter-spacing="2">PORTAMENTO</text>
+        </svg>
+      </div>
+      <div class="veil"></div>
+    </div>
+
+    <div class="panel">
+      <div class="top">
+        <div class="disc-wrap">
+          <div class="glow" aria-hidden="true"></div>
+          <div class="disc">
+            <div class="art" aria-hidden="true">
+              <svg viewBox="0 0 224 224" style="width:100%;height:100%"><defs><linearGradient id="cv2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".45" stop-color="#6d5f78"/><stop offset=".72" stop-color="#b98f86"/><stop offset="1" stop-color="#4b3a3f"/></linearGradient><radialGradient id="cl2" cx=".28" cy=".2" r=".9"><stop offset="0" stop-color="#f0d7c8" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+                <rect width="224" height="224" fill="url(#cv2)"/>
+                <rect width="224" height="224" fill="url(#cl2)"/>
+                <g fill="#0d0f16" opacity=".62">
+                  <ellipse cx="52" cy="126" rx="19" ry="42"/><ellipse cx="86" cy="112" rx="16" ry="38"/>
+                  <ellipse cx="120" cy="132" rx="18" ry="42"/>
+                </g>
+                <text x="18" y="46" fill="#f4ece4" opacity=".62" font-family="Georgia,serif" font-size="14" letter-spacing="1.5">PORTAMENTO</text>
+              </svg>
+            </div>
+            <div class="grooves" aria-hidden="true"></div>
+            <div class="ring" aria-hidden="true"></div>
+          </div>
+          <div class="hub" aria-hidden="true"><i></i><b></b></div>
+          <span class="mk" style="left:196px;top:6px" aria-label="anotación 1">1</span>
+        </div>
+
+        <div class="meta">
+          <h2 class="title">Money</h2>
+          <p class="artist">The Drums · Portamento</p>
+          <div class="chips">
+            <span class="chip"><span class="dot"></span>Loudness</span>
+            <span class="chip"><span class="dot"></span>Brave</span>
+          </div>
+          <div class="seek">
+            <div class="track" role="img" aria-label="Progreso 0:47 de 3:53">
+              <div class="fill"></div><div class="knob"></div>
+            </div>
+            <div class="times"><span>0:47</span><span>−3:06</span></div>
+            <div class="transport">
+              <button class="btn small ghost" aria-label="Aleatorio"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-2.2 2.6-1.3-1.6L13.7 6H17V3zM3 6h4.3l2.6 3.2-1.3 1.6L6.4 8H3V6zm14 7l4 4-4 4v-3h-3.3l-2.3-2.9 1.3-1.6L14.4 16H17v-3zM3 16h3.4l5.9-7.4 1.3 1.6L7.7 18H3v-2z"/></svg></button>
+              <button class="btn small" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+              <button class="btn play" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+              <button class="btn small" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+              <button class="btn small ghost" aria-label="Repetir"><svg viewBox="0 0 24 24"><path d="M7 7h9a4 4 0 010 8h-1v-2h1a2 2 0 000-4H7v3L3 8.5 7 5v2zM17 17H8a4 4 0 01-1.8-.4l1-1.7c.2.1.5.1.8.1h9v-3l4 3.5-4 3.5v-3z"/></svg></button>
+              <span class="mk" style="position:static;box-shadow:none" aria-label="anotación 2">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="seg" role="tablist" aria-label="Secciones">
+          <div class="thumb" aria-hidden="true"></div>
+          <button role="tab" aria-selected="true">Ecualizador</button>
+          <button role="tab" aria-selected="false">Audio</button>
+          <button role="tab" aria-selected="false">Letras</button>
+        </div>
+        <button class="apply on">Aplicar</button>
+        <span class="mk" style="position:static;box-shadow:none" aria-label="anotación 5">5</span>
+      </div>
+
+      <div class="eq">
+        <div class="presets">
+          <span class="sel">Rock</span><span>Flat</span><span>Bajos</span><span>Agudos</span><span>Voz</span><span>Electrónica</span>
+        </div>
+        <div class="bands">
+          <div class="gridline" style="top:38px"></div>
+          <div class="gridline" style="bottom:44px"></div>
+          <div class="band"><span class="db">+4</span><div class="col"><i style="height:64px"></i><span class="cap" style="top:19.5px"></span></div><span class="freq">32</span></div>
+          <div class="band"><span class="db">+3</span><div class="col"><i style="height:56px"></i><span class="cap" style="top:27.5px"></span></div><span class="freq">64</span></div>
+          <div class="band"><span class="db">+1</span><div class="col"><i style="height:44px"></i><span class="cap" style="top:39.5px"></span></div><span class="freq">125</span></div>
+          <div class="band"><span class="db">−1</span><div class="col"><i style="height:34px"></i><span class="cap" style="top:49.5px"></span></div><span class="freq">250</span></div>
+          <div class="band"><span class="db">−2</span><div class="col"><i style="height:28px"></i><span class="cap" style="top:55.5px"></span></div><span class="freq">500</span></div>
+          <div class="band"><span class="db">−1</span><div class="col"><i style="height:34px"></i><span class="cap" style="top:49.5px"></span></div><span class="freq">1k</span></div>
+          <div class="band"><span class="db">+1</span><div class="col"><i style="height:44px"></i><span class="cap" style="top:39.5px"></span></div><span class="freq">2k</span></div>
+          <div class="band"><span class="db">+3</span><div class="col"><i style="height:56px"></i><span class="cap" style="top:27.5px"></span></div><span class="freq">4k</span></div>
+          <div class="band"><span class="db">+4</span><div class="col"><i style="height:64px"></i><span class="cap" style="top:19.5px"></span></div><span class="freq">8k</span></div>
+          <div class="band"><span class="db">+4</span><div class="col"><i style="height:64px"></i><span class="cap" style="top:19.5px"></span></div><span class="freq">16k</span></div>
+          <span class="mk" style="right:14px;bottom:16px" aria-label="anotación 6">6</span>
+        </div>
+      </div>
+      <span class="mk" style="left:8px;top:8px" aria-label="anotación 3">3</span>
+      <span class="mk" style="left:672px;top:172px" aria-label="anotación 4">4</span>
+      <span class="mk" style="left:14px;bottom:8px" aria-label="anotación 7">7</span>
+    </div>
+  </section>
+
+  <aside class="notes">
+    <h1>Multimedia · después</h1>
+    <p style="margin:0 0 14px;color:#8f93a6">742×572 · escala 1:1 · paleta actual de Monolith</p>
+    <ol>
+      <li><strong>Portada en vinilo.</strong> Círculo con 4 surcos de 1 px, hub del 26% con anillo de acento y glow radial. Sin rotación por defecto.</li>
+      <li><strong>Transporte neutro.</strong> Play 52 px y vecinos 38 px en <code>alpha(text,.09·.12)</code>; el acento ya no vive acá.</li>
+      <li><strong>Fondo derivado de la portada.</strong> Carátula desenfocada (blur 52) + velo <code>.62→.92</code> del surface.</li>
+      <li><strong>Progreso angosto</strong> (392 px), trazo 4 px, knob de 11 px en acento, tiempos 11 px tabulares.</li>
+      <li><strong>Tab activa en acento pleno</strong> con texto <code>on_primary</code> y highlight deslizante de 250 ms.</li>
+      <li><strong>EQ en calma.</strong> Thumbs circulares de 9 px, barras con gradiente, rejilla al 4%, dB 10 px, frecuencias 9 px al 45%.</li>
+      <li><strong>Un solo radio.</strong> 28 panel · 13–14 controles y chips · círculo para la portada.</li>
+    </ol>
+    <div class="warn">Nada de animación continua: sin vinilo girando, sin borde rotando, sin onda en el seek. Eso es lo que hoy cuesta ~20% de un núcleo en reposo.</div>
+  </aside>
+</body>
+</html>

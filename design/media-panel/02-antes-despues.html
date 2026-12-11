@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Multimedia — antes / después, detalle</title>
+<style>
+  :root{
+    --surface:#0e0e11; --on-surface:#e3e4e8; --on-sv:#c5c6d3;
+    --sc:#1c1d21; --sc-high:#28292f; --sv:#424457;
+    --primary:#bdc0db; --on-primary:#242742; --pc:#363a63; --on-pc:#dedfed;
+    --accent-old:#e8685f;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:30px;background:#07070a;color:var(--on-surface);font-family:var(--font)}
+  h1{font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:#8f93a6;margin:0 0 6px;font-weight:600}
+  p.sub{margin:0 0 26px;color:#8f93a6;font-size:12.5px}
+  .row{display:grid;grid-template-columns:300px 1fr 1fr;gap:22px;align-items:center;margin-bottom:26px;
+    padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .row h2{font-size:13.5px;margin:0 0 5px;font-weight:600}
+  .row .where{font-size:11px;color:#7e8291;line-height:1.5}
+  .row code{background:#1b1c22;border-radius:4px;padding:1px 4px;color:#b9c0e2;font-size:10.5px}
+  .cell{background:var(--sc);border-radius:16px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:150px}
+  .tag{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6f7383;margin-bottom:9px}
+  /* ---------- portada ---------- */
+  .cover-old{width:110px;height:110px;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .disc{position:relative;width:120px;height:120px;border-radius:50%;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+  .disc .g{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.05) 0 1px,transparent 1px 9px,rgba(0,0,0,.06) 9px 10px,transparent 10px 18px)}
+  .hub{position:absolute;left:50%;top:50%;width:32px;height:32px;transform:translate(-50%,-50%);border-radius:50%;
+    background:var(--surface);border:1.5px solid rgba(189,192,219,.45);display:grid;place-items:center}
+  .hub b{width:5px;height:5px;border-radius:50%;background:#0d0e15}
+  .glow{position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,rgba(189,192,219,.18),transparent 70%)}
+  /* ---------- transporte ---------- */
+  .btn{display:grid;place-items:center;border:0;background:rgba(227,228,232,.10);color:var(--on-surface);border-radius:12px;width:34px;height:34px}
+  .btn.wide{width:44px;height:34px;border-radius:10px}
+  .btn.play-old{width:64px;height:64px;border-radius:32px;background:var(--accent-old);color:#1a1010}
+  .btn.play-new{width:52px;height:52px;border-radius:14px;background:rgba(227,228,232,.12)}
+  .btn svg{width:15px;height:15px;fill:currentColor}
+  .btn.play-old svg{width:22px;height:22px}
+  .btn.play-new svg{width:19px;height:19px}
+  .trans{display:flex;align-items:center;gap:12px}
+  /* ---------- tabs ---------- */
+  .seg-old{display:flex;height:40px;border-radius:10px;background:rgba(227,228,232,.06);padding:5px;gap:4px;align-items:center}
+  .seg-old span{height:30px;display:grid;place-items:center;padding:0 14px;border-radius:9px;font-size:11.5px;color:var(--on-surface)}
+  .seg-old span.on{background:rgba(232,104,95,.22)}
+  .seg-new{display:flex;height:32px;border-radius:13px;background:rgba(227,228,232,.045);padding:3px;position:relative}
+  .seg-new .thumb{position:absolute;top:3px;left:3px;height:26px;width:96px;border-radius:10px;background:var(--primary)}
+  .seg-new span{position:relative;z-index:1;height:26px;min-width:96px;display:grid;place-items:center;font-size:11.5px;color:var(--on-sv)}
+  .seg-new span.on{color:var(--on-primary);font-weight:600}
+  /* ---------- banda del EQ ---------- */
+  .eq-old{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .eq-old .db{font-size:10px;color:var(--on-sv)}
+  .eq-old .col{position:relative;width:14px;height:96px;background:rgba(227,228,232,.05);border-radius:2px;display:flex;align-items:flex-end}
+  .eq-old .col i{width:100%;background:rgba(232,104,95,.75);border-radius:2px}
+  .eq-old .cap{width:16px;height:16px;border-radius:3px;background:#d9c4c1;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .eq-old .freq{font-size:10px;color:var(--on-sv)}
+  .eq-new{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .eq-new .db{font-size:10px;color:var(--on-sv)}
+  .eq-new .col{position:relative;width:9px;height:96px;background:rgba(227,228,232,.06);border-radius:5px;display:flex;align-items:flex-end}
+  .eq-new .col i{width:100%;border-radius:5px;background:linear-gradient(180deg,var(--primary),rgba(189,192,219,.34))}
+  .eq-new .cap{width:9px;height:9px;border-radius:50%;background:var(--on-surface);box-shadow:0 0 0 2px rgba(14,14,17,.6)}
+  .eq-new .freq{font-size:9px;color:rgba(227,228,232,.45)}
+  /* ---------- material ---------- */
+  .mat-old{width:170px;height:104px;border-radius:24px;background:var(--sc-high);display:grid;place-items:center;color:#7e8291;font-size:11.5px}
+  .mat-new{position:relative;width:170px;height:104px;border-radius:28px;overflow:hidden;display:grid;place-items:center;color:#e6e8f0;font-size:11.5px}
+  .mat-new .bg{position:absolute;inset:-40px;filter:blur(26px);background:linear-gradient(135deg,#3a3350,#6d5f78,#b98f86)}
+  .mat-new .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,17,.62),rgba(14,14,17,.92))}
+  .mat-new span{position:relative}
+</style>
+</head>
+<body>
+  <h1>Multimedia · antes / después</h1>
+  <p class="sub">Cinco detalles, con la ubicación exacta en <code>mediapage.rs</code> (Monolith 7.6.0). Izquierda: hoy. Derecha: propuesta.</p>
+
+  <div class="row">
+    <div>
+      <h2>1 · La portada</h2>
+      <div class="where">Hoy es una miniatura cuadrada. <code>mediapage.rs:293-311</code><br>Círculo = objeto con identidad; el cuadrado siempre parece un thumbnail más.</div>
+    </div>
+    <div class="cell">
+      <div>
+        <span class="tag">Hoy · cuadrado, radio 20</span>
+        <div class="cover-old">
+          <svg viewBox="0 0 110 110" style="width:100%;height:100%">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".5" stop-color="#6d5f78"/><stop offset="1" stop-color="#b98f86"/></linearGradient></defs>
+            <rect width="110" height="110" fill="url(#g1)"/>
+            <text x="8" y="20" fill="#f4ece4" opacity=".6" font-family="Georgia,serif" font-size="9">PORTAMENTO</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="cell">
+      <div style="position:relative">
+        <span class="tag">Propuesta · vinilo</span>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="disc">
+          <svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".5" stop-color="#6d5f78"/><stop offset="1" stop-color="#b98f86"/></linearGradient></defs>
+            <rect width="120" height="120" fill="url(#g2)"/>
+            <text x="9" y="22" fill="#f4ece4" opacity=".6" font-family="Georgia,serif" font-size="10">PORTAMENTO</text>
+          </svg>
+          <div class="g"></div>
+        </div>
+        <div class="hub"><b></b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <h2>2 · El botón de play</h2>
+      <div class="where">Hoy 64×64 relleno de acento: se roba la mirada del título. <code>mediapage.rs:353</code><br>Propuesta: neutro, como Serpantinum; el acento se muda al progreso.</div>
+    </div>
+    <div class="cell">
+      <div class="trans">
+        <span class="tag" style="position:absolute;margin-top:-58px">Hoy</span>
+        <button class="btn wide" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+        <button class="btn play-old" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+        <button class="btn wide" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="trans">
+        <span class="tag" style="position:absolute;margin-top:-58px">Propuesta</span>
+        <button class="btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+        <button class="btn play-new" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+        <button class="btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <h2>3 · La tab activa</h2>
+      <div class="where">Hoy el segmento activo es un tinte bajo (<code>alpha(tone,.22)</code>) sobre un contenedor de 40 px. <code>mediapage.rs:368-375</code><br>Propuesta: acento pleno con texto <code>on_primary</code>, 32 px de alto, highlight deslizante.</div>
+    </div>
+    <div class="cell">
+      <div>
+        <span class="tag">Hoy</span>
+        <div class="seg-old"><span class="on">Ecualizador</span><span>Audio</span><span>Letras</span></div>
+      </div>
+    </div>
+    <div class="cell">
+      <div>
+        <span class="tag">Propuesta</span>
+        <div class="seg-new"><div class="thumb"></div><span class="on">Ecualizador</span><span>Audio</span><span>Letras</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <h2>4 · Una banda del EQ</h2>
+      <div class="where">Hoy: barra plana + capuchón cuadrado de 16 px + rejilla y 20 números.<br>Propuesta: barra con gradiente, thumb circular de 9 px, rejilla al 4%, etiquetas más chicas.</div>
+    </div>
+    <div class="cell">
+      <div class="eq-old">
+        <span class="db">+3</span>
+        <div class="col"><i style="height:58px"></i></div>
+        <span class="cap"></span>
+        <span class="freq">64</span>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="eq-new">
+        <span class="db">+3</span>
+        <div class="col"><i style="height:58px"></i></div>
+        <span class="cap"></span>
+        <span class="freq">64</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="border:0;margin:0;padding:0">
+    <div>
+      <h2>5 · El material del panel</h2>
+      <div class="where">Hoy opaco plano con radios mezclados (24 panel, 20 portada, 10 controles).<br>Propuesta: fondo derivado de la portada y un solo radio por familia.</div>
+    </div>
+    <div class="cell"><div class="mat-old">opaco · radio 24</div></div>
+    <div class="cell">
+      <div class="mat-new"><div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div><span>portada desenfocada · radio 28</span></div>
+    </div>
+  </div>
+</body>
+</html>

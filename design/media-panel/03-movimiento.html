@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Multimedia — capa de movimiento</title>
+<style>
+  :root{
+    --surface:#0e0e11; --on-surface:#e3e4e8; --on-sv:#c5c6d3;
+    --sc:#1c1d21; --sc-high:#28292f; --sv:#424457;
+    --primary:#bdc0db; --on-primary:#242742; --pc:#363a63; --on-pc:#dedfed;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --out-cubic: cubic-bezier(.215,.61,.355,1);
+    --out-back: cubic-bezier(.34,1.56,.64,1);
+    --standard: cubic-bezier(.2,0,0,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:30px;background:#07070a;color:var(--on-surface);font-family:var(--font);max-width:1180px}
+  h1{font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:#8f93a6;margin:0 0 6px;font-weight:600}
+  p.sub{margin:0 0 26px;color:#8f93a6;font-size:12.5px;line-height:1.6;max-width:900px}
+  code{background:#1b1c22;border-radius:4px;padding:1px 4px;color:#b9c0e2;font-size:11px}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7e8291;margin:34px 0 14px;font-weight:600}
+
+  /* ---------- línea de tiempo ---------- */
+  .timeline{position:relative;background:var(--sc);border-radius:16px;padding:22px 22px 16px}
+  .axis{display:flex;justify-content:space-between;font-size:10px;color:#6f7383;margin-bottom:10px;font-variant-numeric:tabular-nums}
+  .lane{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin-bottom:9px}
+  .lane .name{font-size:11.5px;color:var(--on-sv)}
+  .bar{position:relative;height:22px;border-radius:6px;background:rgba(227,228,232,.04)}
+  .bar i{position:absolute;top:0;height:22px;border-radius:6px;
+    background:linear-gradient(90deg,rgba(189,192,219,.85),rgba(189,192,219,.45));
+    color:var(--on-primary);font-size:10px;font-weight:700;display:grid;place-items:center;font-style:normal}
+  .scale{display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:6px}
+  .scale .ticks{display:flex;justify-content:space-between;font-size:10px;color:#5f6372}
+  .playbar{margin-top:16px;display:flex;gap:10px;align-items:center}
+  button.ctl{background:rgba(189,192,219,.14);border:0;color:var(--on-surface);font-family:var(--font);
+    font-size:11.5px;border-radius:11px;padding:9px 14px;cursor:pointer}
+  button.ctl:hover{background:rgba(189,220,228,.22)}
+  button.ctl:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+  /* ---------- demos ---------- */
+  .demos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--sc);border-radius:16px;padding:18px;min-height:200px;display:flex;flex-direction:column;gap:12px}
+  .card h3{margin:0;font-size:12px;font-weight:600;color:var(--on-surface)}
+  .card .spec{font-size:10.5px;color:#7e8291;line-height:1.5}
+  .stage{flex:1 1 auto;display:grid;place-items:center;background:rgba(14,14,17,.35);border-radius:12px;padding:18px}
+  /* play: hover 1.03 / press 0.94 / pop 1.10 */
+  .play{width:52px;height:52px;border-radius:14px;background:rgba(227,228,232,.12);border:0;cursor:pointer;
+    display:grid;place-items:center;color:var(--on-surface);
+    transition:transform .15s var(--out-cubic), background .15s var(--out-cubic)}
+  .play:hover{transform:scale(1.03);background:rgba(227,228,232,.16)}
+  .play:active{transform:scale(.94);transition-duration:.16s}
+  .play.pop{animation:pop 510ms var(--out-back)}
+  .play svg{width:19px;height:19px;fill:currentColor}
+  @keyframes pop{0%{transform:scale(1.10)}21%{transform:scale(1.10)}100%{transform:scale(1)}}
+  /* tabs: highlight deslizante 250ms */
+  .seg{position:relative;display:flex;padding:3px;border-radius:13px;background:rgba(227,228,232,.045);height:32px}
+  .seg .thumb{position:absolute;top:3px;left:3px;height:26px;width:88px;border-radius:10px;background:var(--primary);
+    transition:transform .25s var(--standard)}
+  .seg button{position:relative;z-index:1;height:26px;min-width:88px;border:0;background:transparent;
+    color:var(--on-sv);font-size:11px;font-family:var(--font);border-radius:10px;cursor:pointer;
+    transition:color .18s var(--out-cubic)}
+  .seg button[aria-selected="true"]{color:var(--on-primary);font-weight:600}
+  /* knob: hover 1.15 */
+  .track{position:relative;width:190px;height:4px;border-radius:2px;background:rgba(227,228,232,.13)}
+  .track .fill{position:absolute;inset:0 auto 0 0;width:38%;border-radius:2px;
+    background:linear-gradient(90deg,rgba(189,192,219,.55),var(--primary));transition:width .25s linear}
+  .track .knob{position:absolute;left:38%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;
+    background:var(--primary);transition:transform .15s var(--out-back)}
+  .track:hover .knob{transform:scale(1.15)}
+  .track.drag .knob{transform:scale(1.25)}
+
+  /* ---------- tabla sí / no ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7e8291;font-weight:600}
+  td:first-child{width:34%}
+  .yes{color:#a8d8a8}.no{color:#f0b0ab}
+  .why{color:#8f93a6;font-size:11.5px;line-height:1.5}
+  .foot{margin-top:26px;padding:14px 16px;border-radius:12px;background:rgba(189,192,219,.06);
+    border:1px solid rgba(189,192,219,.14);font-size:11.5px;line-height:1.6;color:#c9cdda}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+  <h1>Multimedia · capa de movimiento</h1>
+  <p class="sub">Todo esto son <strong>transiciones de una sola vez</strong>: no agregan ningún redibujado permanente, así que no empeoran el CPU que medimos (≈20% de un núcleo en reposo). La página hoy <strong>no tiene ningún reloj propio</strong> — <code>mediapage.rs</code> no recibe <code>Motion</code>, a diferencia de <code>cc.rs:58</code>. Ese es el cambio de fondo: agregar <code>motion: &amp;RefCell&lt;draw::Motion&gt;</code> a <code>mediapage::View</code> y animar con <code>mo.to(id(..), valor, ms, curva)</code>. Todo colapsa solo cuando <code>anim_speed()</code> devuelve 0 (animaciones apagadas o «reducir movimiento»).</p>
+
+  <h2>1 · Entrada escalonada, ~350 ms</h2>
+  <div class="timeline">
+    <div class="axis"><span>0 ms</span><span>175 ms</span><span>350 ms</span></div>
+    <div class="lane"><span class="name">Portada</span><div class="bar"><i id="b1" style="left:0;width:45%">0–160 · OUT_CUBIC</i></div></div>
+    <div class="lane"><span class="name">Título / artista</span><div class="bar"><i id="b2" style="left:11%;width:45%">40–200</i></div></div>
+    <div class="lane"><span class="name">Transporte</span><div class="bar"><i id="b3" style="left:23%;width:45%">80–240</i></div></div>
+    <div class="lane"><span class="name">Progreso</span><div class="bar"><i id="b4" style="left:29%;width:45%">100–260</i></div></div>
+    <div class="lane"><span class="name">Tabs</span><div class="bar"><i id="b5" style="left:34%;width:45%">120–280</i></div></div>
+    <div class="lane"><span class="name">Bandas del EQ</span><div class="bar"><i id="b6" style="left:46%;width:54%">160–350 · +7 ms por banda</i></div></div>
+    <div class="scale"><span></span><div class="ticks"><span>0</span><span>70</span><span>140</span><span>210</span><span>280</span><span>350 ms</span></div></div>
+    <div class="playbar"><button class="ctl" id="replay" type="button">Reproducir la entrada</button><span class="why">Serpantinum tarda 900 ms porque escala el panel entero; acá el panel ya entra con el fade del hub, así que basta el escalonado interno.</span></div>
+  </div>
+
+  <h2>2 · Interacción (probala con el mouse)</h2>
+  <div class="demos">
+    <div class="card">
+      <h3>Play: hover, press y pop</h3>
+      <div class="stage">
+        <button class="play" id="play" type="button" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+      </div>
+      <p class="spec">hover <code>1.03</code> en 150 ms · press <code>.94</code> en 160 ms · pop <code>1.10 → 1.0</code> en 510 ms con <code>OUT_BACK</code>. Un clic, y nada más.</p>
+    </div>
+    <div class="card">
+      <h3>Tabs: highlight deslizante</h3>
+      <div class="stage">
+        <div class="seg" role="tablist">
+          <div class="thumb" id="thumb" aria-hidden="true"></div>
+          <button role="tab" aria-selected="true">Ecualizador</button>
+          <button role="tab" aria-selected="false">Audio</button>
+          <button role="tab" aria-selected="false">Letras</button>
+        </div>
+      </div>
+      <p class="spec">255 ms <code>STANDARD</code> (250 en el código), texto a <code>on_primary</code> en 180 ms. Sin contenido que salte: el panel cambia con un fade de 250 ms.</p>
+    </div>
+    <div class="card">
+      <h3>Knob del progreso</h3>
+      <div class="stage">
+        <div class="track" id="track" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" aria-label="Progreso">
+          <div class="fill"></div><div class="knob"></div>
+        </div>
+      </div>
+      <p class="spec">hover <code>1.15</code>, arrastre <code>1.25</code>, 150 ms <code>OUT_BACK</code>; el relleno sigue con 250 ms lineal. Es el único lugar donde el acento toca el movimiento.</p>
+    </div>
+  </div>
+
+  <h2>3 · Qué sí y qué no</h2>
+  <table>
+    <thead><tr><th>Movimiento</th><th>Decisión</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Hover / press / pop en cada control</td><td class="yes">Sí</td><td class="why">Sólo corre mientras el mouse está encima o durante medio segundo. Es lo que hace que el panel se sienta vivo.</td></tr>
+      <tr><td>Highlight deslizante de la tab</td><td class="yes">Sí</td><td class="why">250 ms por cambio de tab. Gratis.</td></tr>
+      <tr><td>Crossfade al cambiar de tema</td><td class="yes">Sí</td><td class="why">300 ms de portada + 400 ms del tinte del texto, reusando el cache <code>BACK</code> que ya existe.</td></tr>
+      <tr><td>Entrada escalonada</td><td class="yes">Sí</td><td class="why">Un solo reloj de 350 ms con offsets por bloque.</td></tr>
+      <tr><td>Bandas del EQ al aplicar preset</td><td class="yes">Ya está</td><td class="why"><code>main.rs:5546</code> ya interpola las ganancias con <code>eq_wave</code>.</td></tr>
+      <tr><td>Vinilo girando 14,4°/s</td><td class="no">No, por defecto</td><td class="why">Obliga a redibujar cada frame: es exactamente el 20% de CPU que reportamos. Opcional: sólo con el panel abierto, a 15 fps, detrás de un interruptor.</td></tr>
+      <tr><td>Rebote con el bajo / borde con gradiente rotando / onda del seek / anillo de 60 barras</td><td class="no">No</td><td class="why">Shaders o redibujado continuo. La firma se puede lograr igual con el vinilo quieto y los controles vivos.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot"><strong>Prueba de que no cuesta:</strong> en 7.6.0, apagar <code>theme.animations</code> bajó el CPU de 31,9% a 24,3% — o sea, <em>toda</em> la animación del shell cuesta ~8 puntos y es one-shot. Lo que quema no son estas transiciones: es el redibujado continuo (widgets de escritorio ≈12 puntos, visualizer permanente ≈5).</div>
+
+<script>
+  // Demo 1: entrada escalonada (una vez, al cargar y al botón)
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var bars = ['b1','b2','b3','b4','b5','b6'].map(function (id) { return document.getElementById(id); });
+    function run() {
+      if (reduce) { bars.forEach(function (b) { b.style.opacity = 1; }); return; }
+      bars.forEach(function (b) { b.style.transition = 'none'; b.style.opacity = .25; });
+      void document.body.offsetWidth;
+      bars.forEach(function (b, i) {
+        b.style.transition = 'opacity .28s cubic-bezier(.215,.61,.355,1) ' + (i * 45) + 'ms';
+        b.style.opacity = 1;
+      });
+    }
+    run();
+    document.getElementById('replay').addEventListener('click', run);
+  })();
+
+  // Demo 2: pop del play
+  (function () {
+    var p = document.getElementById('play');
+    p.addEventListener('click', function () {
+      p.classList.remove('pop');
+      void p.offsetWidth;
+      p.classList.add('pop');
+    });
+    p.addEventListener('animationend', function () { p.classList.remove('pop'); });
+  })();
+
+  // Demo 3: tabs deslizantes
+  (function () {
+    var seg = document.querySelector('.seg'), thumb = document.getElementById('thumb');
+    var tabs = Array.prototype.slice.call(seg.querySelectorAll('button'));
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        thumb.style.transform = 'translateX(' + (i * 88) + 'px)';
+      });
+    });
+  })();
+
+  // Demo 4: knob (hover ya es CSS; el arrastre se muestra al mantener apretado)
+  (function () {
+    var t = document.getElementById('track');
+    var set = function (e) {
+      var r = t.getBoundingClientRect();
+      var x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+      t.querySelector('.fill').style.width = (x * 100) + '%';
+      t.querySelector('.knob').style.left = (x * 100) + '%';
+      t.setAttribute('aria-valuenow', Math.round(x * 100));
+    };
+    t.addEventListener('pointerdown', function (e) { t.classList.add('drag'); set(e); t.setPointerCapture(e.pointerId); });
+    t.addEventListener('pointermove', function (e) { if (t.classList.contains('drag')) set(e); });
+    t.addEventListener('pointerup', function () { t.classList.remove('drag'); });
+    t.addEventListener('keydown', function (e) {
+      var v = parseInt(t.getAttribute('aria-valuenow'), 10);
+      if (e.key === 'ArrowRight') { v = Math.min(v + 2, 100); }
+      else if (e.key === 'ArrowLeft') { v = Math.max(v - 2, 0); }
+      else { return; }
+      e.preventDefault();
+      t.querySelector('.fill').style.width = v + '%';
+      t.querySelector('.knob').style.left = v + '%';
+      t.setAttribute('aria-valuenow', v);
+    });
+  })();
+</script>
+</body>
+</html>

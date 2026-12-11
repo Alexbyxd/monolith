@@ -1,0 +1,27 @@
+{
+  "title": "Panel Multimedia de Monolith, rediseñado con la referencia de Serpantinum",
+  "brief": "Cómo mejorar visualmente el panel Multimedia del centro de control de Monolith 7.6.0 para que se acerque al panel de música de Serpantinum: portada como vinilo, transporte neutro con el acento mudado al progreso, fondo derivado de la portada, tabs con highlight deslizante, EQ más silencioso, un solo radio por familia, y una capa de movimiento de una sola vez (sin animación continua, por CPU).",
+  "artboards": [
+    {
+      "file": "01-panel-despues.html",
+      "title": "El panel rediseñado, 1:1",
+      "tradeoff": "Fidelidad total al tamaño real (742×572) y a la paleta actual; a cambio, el detalle de la carátula es un SVG de relleno y no la portada real.",
+      "width": 1140,
+      "height": 640
+    },
+    {
+      "file": "02-antes-despues.html",
+      "title": "Cinco detalles, antes y después",
+      "tradeoff": "Se compara el detalle que importa (portada, play, tab, banda del EQ, material) con su línea de código; no muestra el panel completo ni estados de hover.",
+      "width": 1180,
+      "height": 1060
+    },
+    {
+      "file": "03-movimiento.html",
+      "title": "La capa de movimiento",
+      "tradeoff": "Especifica tiempos y curvas con demos que se pueden tocar, y deja explícito qué NO se copia por costo de CPU; no es un prototipo del panel completo en movimiento.",
+      "width": 1180,
+      "height": 1180
+    }
+  ]
+}

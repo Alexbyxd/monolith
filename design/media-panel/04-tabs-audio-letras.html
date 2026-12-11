@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Multimedia — tabs Audio y Letras (después)</title>
+<style>
+  :root{
+    --surface:#0e0e11; --on-surface:#e3e4e8; --on-sv:#c5c6d3;
+    --sc:#1c1d21; --sc-high:#28292f; --sv:#424457;
+    --primary:#bdc0db; --on-primary:#242742; --pc:#363a63; --on-pc:#dedfed;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:#07070a;color:var(--on-surface);font-family:var(--font);display:flex;gap:24px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7e8291}
+
+  /* ---------- panel (mismo lenguaje que 01) ---------- */
+  .stage{position:relative;width:742px;height:572px;border-radius:28px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.04) inset}
+  .backdrop{position:absolute;inset:-120px}
+  .backdrop .art{position:absolute;inset:0;filter:blur(52px) saturate(120%);transform:scale(1.05);opacity:.85}
+  .backdrop .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,17,.62),rgba(14,14,17,.77) 48%,rgba(14,14,17,.92))}
+  .panel{position:absolute;inset:0;padding:20px 22px 22px;display:flex;flex-direction:column;gap:16px}
+
+  .top{display:flex;gap:20px;height:224px}
+  .disc-wrap{position:relative;width:224px;height:224px;flex:0 0 auto}
+  .glow{position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(189,192,219,.20),rgba(189,192,219,.07) 45%,transparent 72%)}
+  .disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  .disc .art{position:absolute;inset:0}
+  .grooves{position:absolute;inset:0;border-radius:50%;
+    background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.045) 0 1px,transparent 1px 9px,rgba(0,0,0,.06) 9px 10px,transparent 10px 18px)}
+  .hub{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;
+    background:#0d0e15;border:1.5px solid rgba(189,192,219,.42);box-shadow:0 3px 12px rgba(0,0,0,.65)}
+  .hub::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:#07070a}
+  .meta{flex:1 1 auto;min-width:0;padding-top:6px;display:flex;flex-direction:column}
+  .title{margin:0;font-size:27px;font-weight:300;letter-spacing:-.015em;line-height:1.15}
+  .artist{margin:7px 0 0;font-size:15px;color:var(--on-sv)}
+  .chips{display:flex;gap:8px;margin:13px 0 0}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:14px;
+    background:rgba(227,228,232,.05);color:var(--on-sv);font-size:11px}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);opacity:.85}
+  .seek{margin-top:auto}
+  .track{position:relative;height:4px;border-radius:2px;background:rgba(227,228,232,.13);width:392px}
+  .track .fill{position:absolute;inset:0 auto 0 0;width:21%;border-radius:2px;background:linear-gradient(90deg,rgba(189,192,219,.55),var(--primary))}
+  .track .knob{position:absolute;left:21%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px rgba(189,192,219,.16)}
+  .times{display:flex;justify-content:space-between;width:392px;margin-top:9px;font-size:11px;color:var(--on-sv);font-variant-numeric:tabular-nums}
+  .transport{display:flex;align-items:center;gap:14px;margin-top:18px}
+  .btn{display:grid;place-items:center;border-radius:14px;background:rgba(227,228,232,.09);color:var(--on-surface);border:0}
+  .btn.small{width:38px;height:38px;border-radius:12px}
+  .btn.play{width:52px;height:52px;background:rgba(227,228,232,.12)}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .btn.play svg{width:19px;height:19px}
+
+  /* tabs */
+  .tabs{display:flex;align-items:center;gap:10px}
+  .seg{position:relative;display:flex;padding:3px;border-radius:13px;background:rgba(227,228,232,.045);height:32px}
+  .seg .thumb{position:absolute;top:3px;height:26px;width:104px;border-radius:10px;background:var(--primary)}
+  .seg span{position:relative;z-index:1;height:26px;min-width:104px;display:grid;place-items:center;font-size:11.5px;color:var(--on-sv)}
+  .seg span.on{color:var(--on-primary);font-weight:600}
+  .ghostact{margin-left:auto;height:28px;padding:0 12px;border-radius:14px;background:rgba(227,228,232,.06);color:var(--on-sv);font-size:11px;display:grid;place-items:center}
+
+  /* ---------- tab Audio ---------- */
+  .audio{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .row{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:16px;background:rgba(14,14,17,.30)}
+  .row .lbl{width:92px;font-size:13px;color:var(--on-surface)}
+  .row .ctl{flex:1 1 auto;display:flex;align-items:center;gap:14px}
+  .outbox{flex:1 1 auto;display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:12px;
+    background:rgba(227,228,232,.05);font-size:12.5px}
+  .outbox .ico{width:8px;height:8px;border-radius:2px;background:var(--primary);opacity:.9}
+  .outbox .chev{margin-left:auto;font-size:10px;color:var(--on-sv)}
+  .slider{position:relative;flex:1 1 auto;height:4px;border-radius:2px;background:rgba(227,228,232,.13)}
+  .slider .fill{position:absolute;inset:0 auto 0 0;border-radius:2px;background:linear-gradient(90deg,rgba(189,192,219,.5),var(--primary))}
+  .slider .knob{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px rgba(189,192,219,.14)}
+  .val{width:78px;text-align:right;font-size:11.5px;color:var(--on-sv);font-variant-numeric:tabular-nums}
+  .outlist{margin-top:2px;border-radius:16px;background:rgba(14,14,17,.55);padding:8px;display:flex;flex-direction:column;gap:2px}
+  .outlist div{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:10px;font-size:12.5px;color:var(--on-sv)}
+  .outlist div.sel{background:rgba(189,192,219,.12);color:var(--on-surface)}
+  .outlist .tick{margin-left:auto;color:var(--primary);font-size:11px}
+
+  /* ---------- tab Letras ---------- */
+  .lyr{position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:0;
+    padding:0 46px;mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+  .lyr p{margin:0;font-size:15px;line-height:1.9;color:rgba(227,228,232,.42);text-align:center}
+  .lyr p.near{color:rgba(227,228,232,.66)}
+  .lyr p.cur{font-size:22px;font-weight:600;line-height:1.5;color:var(--primary);margin:14px 0}
+  .lyrhint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10.5px;color:rgba(227,228,232,.35)}
+</style>
+</head>
+<body>
+  <!-- ============ TAB AUDIO ============ -->
+  <div class="col">
+    <span class="cap">Tab · Audio (después)</span>
+    <section class="stage" aria-label="Multimedia, tab Audio">
+      <div class="backdrop" aria-hidden="true">
+        <div class="art"><svg viewBox="0 0 742 572" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><defs><linearGradient id="cva" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".45" stop-color="#6d5f78"/><stop offset=".72" stop-color="#b98f86"/><stop offset="1" stop-color="#4b3a3f"/></linearGradient></defs><rect width="742" height="572" fill="url(#cva)"/></svg></div>
+        <div class="veil"></div>
+      </div>
+      <div class="panel">
+        <div class="top">
+          <div class="disc-wrap">
+            <div class="glow" aria-hidden="true"></div>
+            <div class="disc">
+              <div class="art" aria-hidden="true"><svg viewBox="0 0 224 224" style="width:100%;height:100%"><defs><linearGradient id="cvd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".5" stop-color="#6d5f78"/><stop offset="1" stop-color="#b98f86"/></linearGradient></defs><rect width="224" height="224" fill="url(#cvd)"/><text x="18" y="46" fill="#f4ece4" opacity=".62" font-family="Georgia,serif" font-size="14" letter-spacing="1.5">PORTAMENTO</text></svg></div>
+              <div class="grooves" aria-hidden="true"></div>
+            </div>
+            <div class="hub" aria-hidden="true"></div>
+          </div>
+          <div class="meta">
+            <h2 class="title">Money</h2>
+            <p class="artist">The Drums · Portamento</p>
+            <div class="chips"><span class="chip"><span class="dot"></span>Loudness</span><span class="chip"><span class="dot"></span>Brave</span></div>
+            <div class="seek">
+              <div class="track"><div class="fill"></div><div class="knob"></div></div>
+              <div class="times"><span>0:47</span><span>−3:06</span></div>
+              <div class="transport">
+                <button class="btn small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+                <button class="btn play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+                <button class="btn small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="seg" role="tablist"><div class="thumb" style="left:107px" aria-hidden="true"></div>
+            <span>Ecualizador</span><span class="on" style="position:relative;z-index:1">Audio</span><span>Letras</span>
+          </div>
+          <span class="ghostact">Salidas…</span>
+        </div>
+
+        <div class="audio">
+          <div class="row">
+            <span class="lbl">Output</span>
+            <div class="ctl"><span class="outbox"><span class="ico"></span>Altavoces internos · Analog Stereo<span class="chev">▾</span></span></div>
+          </div>
+          <div class="row">
+            <span class="lbl">Volume</span>
+            <div class="ctl">
+              <div class="slider"><div class="fill" style="width:78%"></div><div class="knob" style="left:78%"></div></div>
+              <span class="val">78 %</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lbl">Balance</span>
+            <div class="ctl">
+              <div class="slider"><div class="fill" style="width:50%"></div><div class="knob" style="left:50%"></div></div>
+              <span class="val">Centro</span>
+            </div>
+          </div>
+          <div class="outlist">
+            <div class="sel"><span class="ico" style="width:8px;height:8px;border-radius:2px;background:var(--primary)"></span>Altavoces internos · Analog Stereo<span class="tick">✓</span></div>
+            <div><span style="width:8px;height:8px;border-radius:2px;background:rgba(227,228,232,.25)"></span>EasyEffects Sink</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ TAB LETRAS ============ -->
+  <div class="col">
+    <span class="cap">Tab · Letras (después)</span>
+    <section class="stage" aria-label="Multimedia, tab Letras">
+      <div class="backdrop" aria-hidden="true">
+        <div class="art"><svg viewBox="0 0 742 572" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><defs><linearGradient id="cvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".45" stop-color="#6d5f78"/><stop offset=".72" stop-color="#b98f86"/><stop offset="1" stop-color="#4b3a3f"/></linearGradient></defs><rect width="742" height="572" fill="url(#cvl)"/></svg></div>
+        <div class="veil"></div>
+      </div>
+      <div class="panel">
+        <div class="top">
+          <div class="disc-wrap">
+            <div class="glow" aria-hidden="true"></div>
+            <div class="disc">
+              <div class="art" aria-hidden="true"><svg viewBox="0 0 224 224" style="width:100%;height:100%"><defs><linearGradient id="cvd2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3350"/><stop offset=".5" stop-color="#6d5f78"/><stop offset="1" stop-color="#b98f86"/></linearGradient></defs><rect width="224" height="224" fill="url(#cvd2)"/><text x="18" y="46" fill="#f4ece4" opacity=".62" font-family="Georgia,serif" font-size="14" letter-spacing="1.5">PORTAMENTO</text></svg></div>
+              <div class="grooves" aria-hidden="true"></div>
+            </div>
+            <div class="hub" aria-hidden="true"></div>
+          </div>
+          <div class="meta">
+            <h2 class="title">Money</h2>
+            <p class="artist">The Drums · Portamento</p>
+            <div class="chips"><span class="chip"><span class="dot"></span>Loudness</span><span class="chip"><span class="dot"></span>Brave</span></div>
+            <div class="seek">
+              <div class="track"><div class="fill"></div><div class="knob"></div></div>
+              <div class="times"><span>0:47</span><span>−3:06</span></div>
+              <div class="transport">
+                <button class="btn small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+                <button class="btn play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+                <button class="btn small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="seg" role="tablist"><div class="thumb" style="left:211px" aria-hidden="true"></div>
+            <span>Ecualizador</span><span>Audio</span><span class="on" style="position:relative;z-index:1">Letras</span>
+          </div>
+          <span class="ghostact">Fuente: lrclib</span>
+        </div>
+
+        <div class="lyr">
+          <p>I remember his hands</p>
+          <p class="near">And the way the mountains looked</p>
+          <p class="cur">The light shot diamonds from his eyes</p>
+          <p class="near">Hungry for life</p>
+          <p>And thirsty for the distant river</p>
+          <p>And the way the valley sighed</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
